@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchEntries } from './fetch-helpers';
+import { fetchEntries, createEntry, deleteEntry } from './fetch-helpers';
 import EntryList from './components/EntryList';
 import EntryForm from './components/EntryForm';
 
@@ -13,14 +13,20 @@ const App = () => {
   const [entries, setEntries] = useState(defaultEntries);
 
   const loadEntries = async () => {
-
+    const { data, error } = await fetchEntries();
+    if (error) return console.error(error);
+    setEntries(data);
   };
+
+  useEffect(() => {
+    loadEntries();
+  }, []);
 
   return (
     <main>
       <h1>My Journal</h1>
-      <EntryForm />
-      <EntryList />
+      <EntryForm loadEntries={loadEntries} />
+      <EntryList entries={entries} loadEntries={loadEntries} />
     </main>
   );
 };
